@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Фармакология: Клинические случаи</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app">
+    <!-- Приветствие -->
+    <div id="welcome" class="screen">
+      <header>
+        <h1>Rp. Рецепт сдачи</h1>
+        <p class="subtitle">фармакология для 3 курса</p>
+      </header>
+      <div class="welcome-card">
+        <p>Введите ваше имя, чтобы начать:</p>
+        <input type="text" id="playerNameInput" placeholder="Ваше имя" maxlength="20" required>
+        <button class="btn primary" id="startWithName">Продолжить</button>
+      </div>
+      <div class="disclaimer">Учебное приложение. Не является медицинской рекомендацией.</div>
+    </div>
+
+    <!-- Главное меню -->
+    <div id="menu" class="screen hidden">
+      <header>
+        <h1>Rp. Рецепт сдачи</h1>
+        <p class="subtitle">фармакология для 3 курса</p>
+      </header>
+      <div class="stats-panel">
+        <div>Лучший результат: <strong id="bestScore">0</strong></div>
+        <div>Пройдено случаев: <strong id="completedCount">0</strong></div>
+      </div>
+
+      <div class="difficulty-selector">
+        <p class="label">Уровень сложности:</p>
+        <div class="diff-buttons">
+          <button class="diff-btn active" data-diff="easy">Легко</button>
+          <button class="diff-btn" data-diff="medium">Средне</button>
+          <button class="diff-btn" data-diff="hard">Сложно</button>
+        </div>
+      </div>
+
+      <div class="category-list" id="categoryList"></div>
+      <button class="btn primary" id="startAll">Играть все случаи</button>
+      <button class="btn secondary" id="openLeaderboard">Рейтинг</button>
+      <button class="btn secondary" id="openAdmin">Админ-панель</button>
+      <div class="sound-toggle">
+        <label><input type="checkbox" id="soundEnabled" checked> Звуки</label>
+      </div>
+      <div class="disclaimer">Учебное приложение. Не является медицинской рекомендацией.</div>
+    </div>
+
+    <!-- Игровой экран -->
+    <div id="game" class="screen hidden">
+      <header class="game-header">
+        <div class="progress-bar"><div id="progressFill"></div></div>
+        <div class="game-stats">
+          <span id="score">Очки: 0</span>
+          <span id="difficultyBadge" class="badge">Средне</span>
+          <span id="timer" class="timer">60</span>
+          <span id="caseCounter">1 / 5</span>
+        </div>
+      </header>
+      <div class="case-card">
+        <div class="category" id="category"></div>
+        <h2 id="caseTitle"></h2>
+        <p id="caseDescription"></p>
+        <div class="options" id="options"></div>
+      </div>
+    </div>
+
+    <!-- Рейтинг -->
+    <div id="leaderboard" class="screen hidden">
+      <header>
+        <h2>Рейтинг</h2>
+        <button class="btn secondary" id="backFromLeaderboard">← Назад</button>
+      </header>
+      <div class="leaderboard-settings">
+        <label>
+          <input type="checkbox" id="showInLeaderboard" checked>
+          Показывать моё имя в рейтинге
+        </label>
+      </div>
+      <div id="leaderboardList" class="leaderboard-list"></div>
+    </div>
+
+    <!-- Обратная связь -->
+    <div class="feedback" id="feedback" style="display:none;">
+      <div class="feedback-content">
+        <h3 id="feedbackTitle"></h3>
+        <p id="feedbackText"></p>
+        <button id="nextBtn" class="btn primary">Далее</button>
+      </div>
+    </div>
+
+    <!-- Админ-панель -->
+    <div id="admin" class="screen hidden">
+      <header>
+        <h2>Админ-панель</h2>
+        <button class="btn secondary" id="backFromAdmin">← Назад</button>
+      </header>
+      <form id="caseForm">
+        <input type="text" id="adminCategory" placeholder="Категория" required>
+        <input type="text" id="adminTitle" placeholder="Название случая" required>
+        <textarea id="adminDescription" placeholder="Описание клинического случая" required></textarea>
+        
+        <div id="optionsContainer"></div>
+        <button type="button" class="btn secondary" id="addOptionBtn">+ Добавить вариант</button>
+        
+        <button type="submit" class="btn primary">Сохранить случай</button>
+      </form>
+      <div class="admin-actions">
+        <button class="btn secondary" id="exportBtn">Экспорт JSON</button>
+        <button class="btn secondary" id="importBtn">Импорт JSON</button>
+        <input type="file" id="importFile" accept=".json" style="display:none">
+      </div>
+      <div id="customCasesList"></div>
+    </div>
+
+    <!-- Результаты -->
+    <div id="results" class="screen hidden">
+      <h2>Результат</h2>
+      <div class="result-score" id="finalScore">0</div>
+      <p id="resultText"></p>
+      <button class="btn primary" id="toMenu">В меню</button>
+    </div>
+  </div>
+
+  <script src="cases.js"></script>
+  <script src="supabase-config.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
