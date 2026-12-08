@@ -10,8 +10,9 @@ if (tg) {
 const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 
 function playTone(frequency, duration, type = 'sine', volume = 0.3) {
-  if (!document.getElementById('soundEnabled').checked) return;
+  if (!document.getElementById('soundEnabled')?.checked) return;
   try {
+    if (audioCtx.state === 'suspended') audioCtx.resume();
     const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
     osc.type = type;
@@ -22,7 +23,9 @@ function playTone(frequency, duration, type = 'sine', volume = 0.3) {
     gain.connect(audioCtx.destination);
     osc.start();
     osc.stop(audioCtx.currentTime + duration);
-  } catch (e) {}
+  } catch (e) {
+    console.warn('Audio error', e);
+  }
 }
 
 const sounds = {
@@ -159,11 +162,16 @@ els.startWithName.onclick = () => {
     alert('Введите имя');
     return;
   }
-  const p = loadProgress();
-  p.playerName = name;
-  saveProgress(p);
-  sounds.click();
-  showMenu();
+  try {
+    const p = loadProgress();
+    p.playerName = name;
+    saveProgress(p);
+    if (typeof sounds !== 'undefined' && sounds.click) sounds.click();
+    showMenu();
+  } catch (err) {
+    console.error(err);
+    alert('Ошибка: ' + err.message);
+  }
 };
 
 // === Рейтинг (серверный + локальный) ===
@@ -561,6 +569,20 @@ els.nextBtn.onclick = () => {
 
 // Инициализация
 loadAllCases();
+
+// Дополнительная привязка кнопки на случай проблем
+document.getElementById('startWithName')?.addEventListener('click', () => {
+  const name = document.getElementById('playerNameInput').value.trim();
+  if (!name) {
+    alert('Введите имя');
+    return;
+  }
+  const p = loadProgress();
+  p.playerName = name;
+  saveProgress(p);
+  showMenu();
+});
+
 const initialProgress = loadProgress();
 if (initialProgress.playerName) {
   showMenu();
