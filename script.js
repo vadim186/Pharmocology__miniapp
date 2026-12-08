@@ -147,13 +147,17 @@ function loadAllCases() {
 }
 
 // === Приветствие ===
+function showMenu() {
+  safeShowScreen('menu');
+  if (typeof updateMenuStats === 'function') updateMenuStats();
+  if (typeof renderCategories === 'function') renderCategories();
+}
+
 function showWelcome() {
-  Object.values(screens).forEach(s => s.classList.add('hidden'));
-  screens.welcome.classList.remove('hidden');
+  safeShowScreen('welcome');
   const p = loadProgress();
-  if (p.playerName) {
-    els.playerNameInput.value = p.playerName;
-  }
+  const input = document.getElementById('playerNameInput');
+  if (input && p.playerName) input.value = p.playerName;
 }
 
 els.startWithName.onclick = () => {
@@ -176,10 +180,10 @@ els.startWithName.onclick = () => {
 
 // === Рейтинг (серверный + локальный) ===
 async function showLeaderboard() {
-  Object.values(screens).forEach(s => s.classList.add('hidden'));
-  screens.leaderboard.classList.remove('hidden');
+  safeShowScreen('leaderboard');
   const p = loadProgress();
-  els.showInLeaderboard.checked = p.showInLeaderboard;
+  const checkbox = document.getElementById('showInLeaderboard');
+  if (checkbox) checkbox.checked = p.showInLeaderboard;
   await renderLeaderboard();
 }
 
@@ -599,11 +603,15 @@ els.importFile.onchange = (e) => {
 };
 
 // Навигация
-els.startAll.onclick = () => { sounds.click(); startGame(null); };
-els.openLeaderboard.onclick = () => { sounds.click(); showLeaderboard(); };
-els.backFromAdmin.onclick = showMenu;
-els.backFromLeaderboard.onclick = showMenu;
-els.toMenu.onclick = showMenu;
+const startAllBtn = document.getElementById('startAll');
+const openLeaderboardBtn = document.getElementById('openLeaderboard');
+const backFromLeaderboardBtn = document.getElementById('backFromLeaderboard');
+const toMenuBtn = document.getElementById('toMenu');
+
+if (startAllBtn) startAllBtn.onclick = () => { if (typeof sounds !== 'undefined') sounds.click(); startGame(null); };
+if (openLeaderboardBtn) openLeaderboardBtn.onclick = () => { if (typeof sounds !== 'undefined') sounds.click(); showLeaderboard(); };
+if (backFromLeaderboardBtn) backFromLeaderboardBtn.onclick = showMenu;
+if (toMenuBtn) toMenuBtn.onclick = showMenu;
 els.nextBtn.onclick = () => {
   sounds.click();
   currentIndex++;
