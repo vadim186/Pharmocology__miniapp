@@ -46,7 +46,6 @@
       <div class="category-list" id="categoryList"></div>
       <button class="btn primary" id="startAll">Играть все случаи</button>
       <button class="btn secondary" id="openLeaderboard">Рейтинг</button>
-      <button class="btn secondary" id="openAdmin">Админ-панель</button>
       <div class="sound-toggle">
         <label><input type="checkbox" id="soundEnabled" checked> Звуки</label>
       </div>
@@ -94,30 +93,6 @@
         <p id="feedbackText"></p>
         <button id="nextBtn" class="btn primary">Далее</button>
       </div>
-    </div>
-
-    <!-- Админ-панель -->
-    <div id="admin" class="screen hidden">
-      <header>
-        <h2>Админ-панель</h2>
-        <button class="btn secondary" id="backFromAdmin">← Назад</button>
-      </header>
-      <form id="caseForm">
-        <input type="text" id="adminCategory" placeholder="Категория" required>
-        <input type="text" id="adminTitle" placeholder="Название случая" required>
-        <textarea id="adminDescription" placeholder="Описание клинического случая" required></textarea>
-        
-        <div id="optionsContainer"></div>
-        <button type="button" class="btn secondary" id="addOptionBtn">+ Добавить вариант</button>
-        
-        <button type="submit" class="btn primary">Сохранить случай</button>
-      </form>
-      <div class="admin-actions">
-        <button class="btn secondary" id="exportBtn">Экспорт JSON</button>
-        <button class="btn secondary" id="importBtn">Импорт JSON</button>
-        <input type="file" id="importFile" accept=".json" style="display:none">
-      </div>
-      <div id="customCasesList"></div>
     </div>
 
     <!-- Результаты -->

@@ -203,8 +203,27 @@ async function renderLeaderboard() {
 
   // Если сервер недоступен или не настроен — показываем локальный
   if (list.length === 0) {
-    list = p.leaderboard
+    // Берём только лучший результат на каждое имя
+    const bestByName = {};
+    p.leaderboard
       .filter(entry => entry.show)
+      .forEach(entry => {
+        if (!bestByName[entry.name] || entry.score > bestByName[entry.name].score) {
+          bestByName[entry.name] = entry;
+        }
+      });
+    list = Object.values(bestByName)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 20);
+  } else {
+    // Для серверных данных тоже оставляем только лучший на имя
+    const bestByName = {};
+    list.forEach(entry => {
+      if (!bestByName[entry.name] || entry.score > bestByName[entry.name].score) {
+        bestByName[entry.name] = entry;
+      }
+    });
+    list = Object.values(bestByName)
       .sort((a, b) => b.score - a.score)
       .slice(0, 20);
   }
@@ -422,31 +441,46 @@ function finishGame() {
     if (!p.completed.includes(c.id)) p.completed.push(c.id);
   });
 
-  // Сохраняем в рейтинг
+  // Сохраняем в рейтинг (только лучший результат на имя)
   if (p.playerName) {
-    const entry = {
-      name: p.playerName,
-      score: score,
-      difficulty: difficulty,
-      date: Date.now(),
-      show: p.showInLeaderboard
-    };
-
-    // Локально
-    p.leaderboard.push(entry);
-    p.leaderboard.sort((a, b) => b.score - a.score);
-    p.leaderboard = p.leaderboard.slice(0, 50);
-
-    // На сервер (если настроен)
-    if (USE_SERVER_LEADERBOARD && supabase) {
-      supabase.from('leaderboard').insert({
-        name: entry.name,
-        score: entry.score,
-        difficulty: entry.difficulty,
-        show: entry.show
-      }).then(({ error }) => {
-        if (error) console.warn('Failed to save to Supabase', error);
+    const existing = p.leaderboard.find(e => e.name === p.playerName);
+    if (!existing || score > existing.score) {
+      // Удаляем старую запись этого игрока
+      p.leaderboard = p.leaderboard.filter(e => e.name !== p.playerName);
+      p.leaderboard.push({
+        name: p.playerName,
+        score: score,
+        difficulty: difficulty,
+        date: Date.now(),
+        show: p.showInLeaderboard
       });
+      p.leaderboard.sort((a, b) => b.score - a.score);
+      p.leaderboard = p.leaderboard.slice(0, 50);
+
+      // На сервер: обновляем или вставляем только если результат лучше
+      if (USE_SERVER_LEADERBOARD && supabase) {
+        supabase.from('leaderboard')
+          .select('id, score')
+          .eq('name', p.playerName)
+          .order('score', { ascending: false })
+          .limit(1)
+          .then(({ data }) => {
+            if (data && data.length > 0) {
+              if (score > data[0].score) {
+                supabase.from('leaderboard')
+                  .update({ score, difficulty, show: p.showInLeaderboard })
+                  .eq('id', data[0].id);
+              }
+            } else {
+              supabase.from('leaderboard').insert({
+                name: p.playerName,
+                score,
+                difficulty,
+                show: p.showInLeaderboard
+              });
+            }
+          });
+      }
     }
   }
 
@@ -563,7 +597,6 @@ els.importFile.onchange = (e) => {
 
 // Навигация
 els.startAll.onclick = () => { sounds.click(); startGame(null); };
-els.openAdmin.onclick = () => { sounds.click(); showAdmin(); };
 els.openLeaderboard.onclick = () => { sounds.click(); showLeaderboard(); };
 els.backFromAdmin.onclick = showMenu;
 els.backFromLeaderboard.onclick = showMenu;
