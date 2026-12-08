@@ -244,6 +244,13 @@ function updateMenuStats() {
   els.completedCount.textContent = p.completed.length;
 }
 
+function showMenu() {
+  Object.values(screens).forEach(s => s.classList.add('hidden'));
+  screens.menu.classList.remove('hidden');
+  updateMenuStats();
+  renderCategories();
+}
+
 function renderCategories() {
   const cats = [...new Set(allCases.map(c => c.category))];
   els.categoryList.innerHTML = '';
