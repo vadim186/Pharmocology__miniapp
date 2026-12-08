@@ -577,17 +577,32 @@ els.nextBtn.onclick = () => {
 // Инициализация
 loadAllCases();
 
-// Дополнительная привязка кнопки на случай проблем
-document.getElementById('startWithName')?.addEventListener('click', () => {
-  const name = document.getElementById('playerNameInput').value.trim();
-  if (!name) {
-    alert('Введите имя');
-    return;
+// Дополнительная привязка кнопки (полностью автономная)
+document.addEventListener('DOMContentLoaded', () => {
+  const btn = document.getElementById('startWithName');
+  const input = document.getElementById('playerNameInput');
+  if (btn && input) {
+    btn.onclick = () => {
+      const name = input.value.trim();
+      if (!name) {
+        alert('Введите имя');
+        return;
+      }
+      try {
+        const p = loadProgress();
+        p.playerName = name;
+        saveProgress(p);
+        // Переход в меню напрямую
+        document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
+        document.getElementById('menu').classList.remove('hidden');
+        if (typeof updateMenuStats === 'function') updateMenuStats();
+        if (typeof renderCategories === 'function') renderCategories();
+      } catch (e) {
+        alert('Ошибка: ' + e.message);
+        console.error(e);
+      }
+    };
   }
-  const p = loadProgress();
-  p.playerName = name;
-  saveProgress(p);
-  showMenu();
 });
 
 const initialProgress = loadProgress();
