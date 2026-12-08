@@ -264,10 +264,13 @@ function updateMenuStats() {
 }
 
 function showMenu() {
-  Object.values(screens).forEach(s => s.classList.add('hidden'));
-  screens.menu.classList.remove('hidden');
-  updateMenuStats();
-  renderCategories();
+  document.querySelectorAll('.screen').forEach(s => {
+    if (s) s.classList.add('hidden');
+  });
+  const menu = document.getElementById('menu');
+  if (menu) menu.classList.remove('hidden');
+  if (typeof updateMenuStats === 'function') updateMenuStats();
+  if (typeof renderCategories === 'function') renderCategories();
 }
 
 function renderCategories() {
@@ -610,10 +613,13 @@ els.nextBtn.onclick = () => {
 // Инициализация
 loadAllCases();
 
-// Дополнительная привязка кнопки (полностью автономная)
+// Дополнительная привязка кнопки (полностью автономная и безопасная)
 document.addEventListener('DOMContentLoaded', () => {
   const btn = document.getElementById('startWithName');
   const input = document.getElementById('playerNameInput');
+  const menu = document.getElementById('menu');
+  const welcome = document.getElementById('welcome');
+
   if (btn && input) {
     btn.onclick = () => {
       const name = input.value.trim();
@@ -625,9 +631,14 @@ document.addEventListener('DOMContentLoaded', () => {
         const p = loadProgress();
         p.playerName = name;
         saveProgress(p);
-        // Переход в меню напрямую
-        document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
-        document.getElementById('menu').classList.remove('hidden');
+
+        // Безопасный переход в меню
+        document.querySelectorAll('.screen').forEach(s => {
+          if (s) s.classList.add('hidden');
+        });
+        if (menu) menu.classList.remove('hidden');
+        if (welcome) welcome.classList.add('hidden');
+
         if (typeof updateMenuStats === 'function') updateMenuStats();
         if (typeof renderCategories === 'function') renderCategories();
       } catch (e) {
