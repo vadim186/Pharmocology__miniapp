@@ -59,6 +59,19 @@ let answered = false;
 let selectedCategory = null;
 let difficulty = 'medium';
 
+// Загружаем случаи сразу
+function loadAllCases() {
+  try {
+    const progress = JSON.parse(localStorage.getItem('pharmaProgress') || '{}');
+    const custom = progress.customCases || [];
+    allCases = [...(typeof BASE_CASES !== 'undefined' ? BASE_CASES : []), ...custom];
+    allCases.forEach((c, i) => { if (!c.id) c.id = 'c_' + i; });
+  } catch (e) {
+    allCases = typeof BASE_CASES !== 'undefined' ? [...BASE_CASES] : [];
+  }
+}
+loadAllCases();
+
 const DIFFICULTY = {
   easy:   { time: 90, bonus: 3, label: 'Легко', multiplier: 1 },
   medium: { time: 60, bonus: 5, label: 'Средне', multiplier: 1.2 },
@@ -140,13 +153,23 @@ function saveProgress(progress) {
   localStorage.setItem('pharmaProgress', JSON.stringify(progress));
 }
 
-function loadAllCases() {
-  const progress = loadProgress();
-  allCases = [...BASE_CASES, ...progress.customCases];
-  allCases.forEach((c, i) => { if (!c.id) c.id = 'custom_' + Date.now() + '_' + i; });
+// === Приветствие ===
+function safeShowScreen(id) {
+  document.querySelectorAll('.screen').forEach(el => {
+    if (el) {
+      el.classList.add('hidden');
+      el.style.display = 'none';
+    }
+  });
+  const target = document.getElementById(id);
+  if (target) {
+    target.classList.remove('hidden');
+    target.style.display = 'block';
+  } else {
+    alert('Экран не найден: ' + id);
+  }
 }
 
-// === Приветствие ===
 function showMenu() {
   safeShowScreen('menu');
   if (typeof updateMenuStats === 'function') updateMenuStats();
@@ -155,28 +178,21 @@ function showMenu() {
 
 function showWelcome() {
   safeShowScreen('welcome');
-  const p = loadProgress();
-  const input = document.getElementById('playerNameInput');
-  if (input && p.playerName) input.value = p.playerName;
 }
 
-els.startWithName.onclick = () => {
-  const name = els.playerNameInput.value.trim();
-  if (!name) {
-    alert('Введите имя');
-    return;
-  }
-  try {
+// Безопасная привязка кнопки имени
+const nameBtn = document.getElementById('startWithName');
+if (nameBtn) {
+  nameBtn.onclick = () => {
+    const input = document.getElementById('playerNameInput');
+    const name = input ? input.value.trim() : '';
+    if (!name) { alert('Введите имя'); return; }
     const p = loadProgress();
     p.playerName = name;
     saveProgress(p);
-    if (typeof sounds !== 'undefined' && sounds.click) sounds.click();
     showMenu();
-  } catch (err) {
-    console.error(err);
-    alert('Ошибка: ' + err.message);
-  }
-};
+  };
+}
 
 // === Рейтинг (серверный + локальный) ===
 async function showLeaderboard() {
@@ -292,13 +308,18 @@ function renderCategories() {
 
 // === Игра ===
 function startGame(category = null) {
+  // Гарантируем загрузку случаев
+  if (!allCases || allCases.length === 0) {
+    loadAllCases();
+  }
+
   selectedCategory = category;
   currentCases = category 
     ? allCases.filter(c => c.category === category)
     : [...allCases];
   
   if (currentCases.length === 0) {
-    alert('Нет случаев в этой категории');
+    alert('Нет случаев для игры. Попробуйте обновить страницу.');
     return;
   }
 
@@ -653,132 +674,60 @@ window.showLeaderboardSafe = function() {
   }
 };
 
-// === Надёжная привязка событий клика ===
-function bindClick(id, handler) {
-  const el = document.getElementById(id);
-  if (!el) {
-    console.warn('Элемент не найден:', id);
-    return;
-  }
-  // Удаляем старые обработчики
-  el.onclick = null;
-  const newEl = el.cloneNode(true);
-  el.parentNode.replaceChild(newEl, el);
-  newEl.addEventListener('click', (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    try {
-      handler(e);
-    } catch (err) {
-      console.error('Ошибка в обработчике', id, err);
-      alert('Ошибка: ' + err.message);
-    }
-  });
-}
-
+// === Простая и надёжная привязка кликов ===
 function setupAllClicks() {
-  // Кнопка продолжить (имя)
-  bindClick('startWithName', () => {
-    const input = document.getElementById('playerNameInput');
-    const name = input ? input.value.trim() : '';
-    if (!name) {
-      alert('Введите имя');
-      return;
-    }
-    const p = loadProgress();
-    p.playerName = name;
-    saveProgress(p);
-    showMenu();
-  });
+  const startAll = document.getElementById('startAll');
+  const openLb = document.getElementById('openLeaderboard');
+  const backLb = document.getElementById('backFromLeaderboard');
+  const toMenu = document.getElementById('toMenu');
+  const nextBtn = document.getElementById('nextBtn');
+  const startName = document.getElementById('startWithName');
 
-  // Играть все
-  bindClick('startAll', () => {
-    if (typeof sounds !== 'undefined' && sounds.click) sounds.click();
-    startGame(null);
-  });
+  if (startName) {
+    startName.onclick = () => {
+      const input = document.getElementById('playerNameInput');
+      const name = input ? input.value.trim() : '';
+      if (!name) { alert('Введите имя'); return; }
+      const p = loadProgress();
+      p.playerName = name;
+      saveProgress(p);
+      showMenu();
+    };
+  }
 
-  // Рейтинг
-  bindClick('openLeaderboard', () => {
-    if (typeof sounds !== 'undefined' && sounds.click) sounds.click();
-    showLeaderboard();
-  });
+  if (startAll) {
+    startAll.onclick = () => {
+      alert('Кнопка Играть нажата');
+      if (!allCases || allCases.length === 0) loadAllCases();
+      startGame(null);
+    };
+  }
 
-  // Назад из рейтинга
-  bindClick('backFromLeaderboard', () => showMenu());
+  if (openLb) {
+    openLb.onclick = () => {
+      alert('Кнопка Рейтинг нажата');
+      showLeaderboard();
+    };
+  }
 
-  // В меню из результатов
-  bindClick('toMenu', () => showMenu());
-
-  // Далее после ответа
-  bindClick('nextBtn', () => {
-    if (typeof sounds !== 'undefined' && sounds.click) sounds.click();
-    currentIndex++;
-    renderCase();
-  });
-
-  // Кнопки сложности
-  document.querySelectorAll('.diff-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      difficulty = btn.dataset.diff;
-      if (typeof sounds !== 'undefined' && sounds.click) sounds.click();
-    });
-  });
+  if (backLb) backLb.onclick = () => showMenu();
+  if (toMenu) toMenu.onclick = () => showMenu();
+  if (nextBtn) {
+    nextBtn.onclick = () => {
+      currentIndex++;
+      renderCase();
+    };
+  }
 }
 
-// Запускаем привязку
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', setupAllClicks);
-} else {
-  setupAllClicks();
-}
+// Делаем функции глобальными
+window.startGame = startGame;
+window.showLeaderboard = showLeaderboard;
+window.showMenu = showMenu;
 
 // Инициализация
 loadAllCases();
-attachMenuHandlers();
-
-document.addEventListener('DOMContentLoaded', attachMenuHandlers);
-
-// Дополнительная привязка кнопки (полностью автономная и безопасная)
-document.addEventListener('DOMContentLoaded', () => {
-  const btn = document.getElementById('startWithName');
-  const input = document.getElementById('playerNameInput');
-  const menu = document.getElementById('menu');
-  const welcome = document.getElementById('welcome');
-
-  if (btn && input) {
-    btn.onclick = () => {
-      const name = input.value.trim();
-      if (!name) {
-        alert('Введите имя');
-        return;
-      }
-      try {
-        const p = loadProgress();
-        p.playerName = name;
-        saveProgress(p);
-
-        // Безопасный переход в меню
-        document.querySelectorAll('.screen').forEach(s => {
-          if (s) s.classList.add('hidden');
-        });
-        if (menu) menu.classList.remove('hidden');
-        if (welcome) welcome.classList.add('hidden');
-
-        if (typeof updateMenuStats === 'function') updateMenuStats();
-        if (typeof renderCategories === 'function') renderCategories();
-      } catch (e) {
-        alert('Ошибка: ' + e.message);
-        console.error(e);
-      }
-    };
-  }
-});
-
-const initialProgress = loadProgress();
-if (initialProgress.playerName) {
-  showMenu();
-} else {
-  showWelcome();
-}
+setupAllClicks();
+const p = loadProgress();
+if (p.playerName) showMenu();
+else showWelcome();
