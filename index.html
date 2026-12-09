@@ -44,8 +44,8 @@
       </div>
 
       <div class="category-list" id="categoryList"></div>
-      <button class="btn primary" id="startAll">Играть все случаи</button>
-      <button class="btn secondary" id="openLeaderboard">Рейтинг</button>
+      <button class="btn primary" id="startAll" onclick="window.startGameSafe && window.startGameSafe()">Играть все случаи</button>
+      <button class="btn secondary" id="openLeaderboard" onclick="window.showLeaderboardSafe && window.showLeaderboardSafe()">Рейтинг</button>
       <div class="sound-toggle">
         <label><input type="checkbox" id="soundEnabled" checked> Звуки</label>
       </div>

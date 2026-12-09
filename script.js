@@ -602,7 +602,28 @@ els.importFile.onchange = (e) => {
   reader.readAsText(file);
 };
 
-// Навигация — привязываем после полной загрузки
+// Глобальные безопасные функции для кнопок
+window.startGameSafe = function() {
+  try {
+    if (typeof sounds !== 'undefined' && sounds.click) sounds.click();
+    startGame(null);
+  } catch (e) {
+    alert('Не удалось начать игру: ' + e.message);
+    console.error(e);
+  }
+};
+
+window.showLeaderboardSafe = function() {
+  try {
+    if (typeof sounds !== 'undefined' && sounds.click) sounds.click();
+    showLeaderboard();
+  } catch (e) {
+    alert('Не удалось открыть рейтинг: ' + e.message);
+    console.error(e);
+  }
+};
+
+// Привязка после загрузки
 function attachMenuHandlers() {
   const startAllBtn = document.getElementById('startAll');
   const openLeaderboardBtn = document.getElementById('openLeaderboard');
@@ -610,37 +631,17 @@ function attachMenuHandlers() {
   const toMenuBtn = document.getElementById('toMenu');
   const nextBtn = document.getElementById('nextBtn');
 
-  if (startAllBtn) {
-    startAllBtn.onclick = () => {
-      try {
-        if (typeof sounds !== 'undefined' && sounds.click) sounds.click();
-        startGame(null);
-      } catch (e) {
-        alert('Ошибка запуска: ' + e.message);
-        console.error(e);
-      }
-    };
-  }
-
-  if (openLeaderboardBtn) {
-    openLeaderboardBtn.onclick = () => {
-      try {
-        if (typeof sounds !== 'undefined' && sounds.click) sounds.click();
-        showLeaderboard();
-      } catch (e) {
-        alert('Ошибка рейтинга: ' + e.message);
-        console.error(e);
-      }
-    };
-  }
-
+  if (startAllBtn) startAllBtn.onclick = window.startGameSafe;
+  if (openLeaderboardBtn) openLeaderboardBtn.onclick = window.showLeaderboardSafe;
   if (backFromLeaderboardBtn) backFromLeaderboardBtn.onclick = showMenu;
   if (toMenuBtn) toMenuBtn.onclick = showMenu;
-  if (nextBtn) nextBtn.onclick = () => {
-    if (typeof sounds !== 'undefined' && sounds.click) sounds.click();
-    currentIndex++;
-    renderCase();
-  };
+  if (nextBtn) {
+    nextBtn.onclick = () => {
+      if (typeof sounds !== 'undefined' && sounds.click) sounds.click();
+      currentIndex++;
+      renderCase();
+    };
+  }
 }
 
 // Инициализация

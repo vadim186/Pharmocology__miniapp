@@ -127,14 +127,10 @@ header h1 { font-size: 1.8rem; }
 
 .category-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
 
-.category-btn, .btn {
-  border: none;
-  border-radius: 12px;
-  padding: 14px;
-  font-size: 1rem;
-  cursor: pointer;
-  transition: transform 0.15s ease, background 0.2s;
-  min-height: 48px;
+.btn, .category-btn, .diff-btn, .option-btn {
+  pointer-events: auto !important;
+  position: relative;
+  z-index: 1;
 }
 .category-btn { background: var(--secondary-bg); color: var(--text); text-align: left; }
 .btn.primary { background: var(--button); color: var(--button-text); width: 100%; margin-bottom: 10px; }
