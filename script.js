@@ -469,22 +469,25 @@ function showFeedback(correct, explanation, correctAnswer = null) {
 
 function finishGame() {
   clearInterval(timerInterval);
-  sounds.finish();
-  els.feedback.style.display = 'none';
+  if (typeof sounds !== 'undefined' && sounds.finish) sounds.finish();
+  
+  var feedback = document.getElementById('feedback');
+  if (feedback) feedback.style.display = 'none';
 
-  const p = loadProgress();
+  var p = loadProgress();
   if (score > p.bestScore) p.bestScore = score;
   
-  currentCases.forEach(c => {
-    if (!p.completed.includes(c.id)) p.completed.push(c.id);
-  });
+  if (currentCases) {
+    currentCases.forEach(function(c) {
+      if (c.id && !p.completed.includes(c.id)) p.completed.push(c.id);
+    });
+  }
 
-  // Сохраняем в рейтинг (только лучший результат на имя)
-  if (p.playerName) {
-    const existing = p.leaderboard.find(e => e.name === p.playerName);
+  // Сохраняем лучший результат
+  if (p.playerName && score > 0) {
+    var existing = p.leaderboard.find(function(e) { return e.name === p.playerName; });
     if (!existing || score > existing.score) {
-      // Удаляем старую запись этого игрока
-      p.leaderboard = p.leaderboard.filter(e => e.name !== p.playerName);
+      p.leaderboard = p.leaderboard.filter(function(e) { return e.name !== p.playerName; });
       p.leaderboard.push({
         name: p.playerName,
         score: score,
@@ -492,42 +495,30 @@ function finishGame() {
         date: Date.now(),
         show: p.showInLeaderboard
       });
-      p.leaderboard.sort((a, b) => b.score - a.score);
+      p.leaderboard.sort(function(a, b) { return b.score - a.score; });
       p.leaderboard = p.leaderboard.slice(0, 50);
-
-      // На сервер: обновляем или вставляем только если результат лучше
-      if (USE_SERVER_LEADERBOARD && supabase) {
-        supabase.from('leaderboard')
-          .select('id, score')
-          .eq('name', p.playerName)
-          .order('score', { ascending: false })
-          .limit(1)
-          .then(({ data }) => {
-            if (data && data.length > 0) {
-              if (score > data[0].score) {
-                supabase.from('leaderboard')
-                  .update({ score, difficulty, show: p.showInLeaderboard })
-                  .eq('id', data[0].id);
-              }
-            } else {
-              supabase.from('leaderboard').insert({
-                name: p.playerName,
-                score,
-                difficulty,
-                show: p.showInLeaderboard
-              });
-            }
-          });
-      }
     }
   }
-
   saveProgress(p);
 
-  Object.values(screens).forEach(s => s.classList.add('hidden'));
-  screens.results.classList.remove('hidden');
-  els.finalScore.textContent = score;
-  els.resultText.textContent = `Вы набрали ${score} очков (сложность: ${DIFFICULTY[difficulty].label}).`;
+  // Показываем экран результатов
+  document.querySelectorAll('.screen').forEach(function(el) {
+    el.classList.add('hidden');
+    el.style.display = 'none';
+  });
+  var results = document.getElementById('results');
+  if (results) {
+    results.classList.remove('hidden');
+    results.style.display = 'block';
+  }
+  
+  var finalScore = document.getElementById('finalScore');
+  var resultText = document.getElementById('resultText');
+  if (finalScore) finalScore.textContent = score;
+  if (resultText) {
+    var diffLabel = (typeof DIFFICULTY !== 'undefined' && DIFFICULTY[difficulty]) ? DIFFICULTY[difficulty].label : difficulty;
+    resultText.textContent = 'Вы набрали ' + score + ' очков (сложность: ' + diffLabel + ').';
+  }
 }
 
 // === Админка (без изменений по сути) ===

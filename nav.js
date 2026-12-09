@@ -29,8 +29,16 @@
     if (fb) fb.style.display = 'none';
     if (typeof currentIndex !== 'undefined') currentIndex++;
     if (typeof currentCases !== 'undefined' && currentIndex >= currentCases.length) {
-      if (typeof finishGame === 'function') finishGame();
-      else show('results');
+      // Показываем результаты
+      hideAll();
+      var results = document.getElementById('results');
+      if (results) {
+        results.classList.remove('hidden');
+        results.style.display = 'block';
+      }
+      if (typeof finishGame === 'function') {
+        try { finishGame(); } catch(e) { console.error(e); }
+      }
     } else {
       if (typeof renderCase === 'function') renderCase();
     }
