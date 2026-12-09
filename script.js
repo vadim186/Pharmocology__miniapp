@@ -450,16 +450,21 @@ function selectOption(index) {
 }
 
 function showFeedback(correct, explanation, correctAnswer = null) {
-  els.feedbackTitle.textContent = correct ? '✅ Правильно!' : '❌ Неверно';
-  els.feedbackTitle.style.color = correct ? '#2d6a4f' : '#c45c6a';
+  const title = document.getElementById('feedbackTitle');
+  const text = document.getElementById('feedbackText');
+  const feedback = document.getElementById('feedback');
   
-  let text = explanation;
-  if (!correct && correctAnswer) {
-    text += `\n\nПравильный ответ: ${correctAnswer}`;
+  if (title) {
+    title.textContent = correct ? '✅ Правильно!' : '❌ Неверно';
+    title.style.color = correct ? '#2d6a4f' : '#c45c6a';
   }
-  els.feedbackText.textContent = text;
-  els.feedback.style.display = 'flex';
-  els.score.textContent = `Очки: ${score}`;
+  
+  let msg = explanation || '';
+  if (!correct && correctAnswer) {
+    msg += '\n\nПравильный ответ: ' + correctAnswer;
+  }
+  if (text) text.textContent = msg;
+  if (feedback) feedback.style.display = 'flex';
 }
 
 function finishGame() {
@@ -710,7 +715,14 @@ function setupAllClicks() {
     };
   }
 
-  if (backLb) backLb.onclick = () => showMenu();
+  if (backLb) {
+    backLb.onclick = (e) => {
+      if (e) { e.preventDefault(); e.stopPropagation(); }
+      safeShowScreen('menu');
+      if (typeof updateMenuStats === 'function') updateMenuStats();
+      if (typeof renderCategories === 'function') renderCategories();
+    };
+  }
   if (toMenu) toMenu.onclick = () => showMenu();
   if (nextBtn) {
     nextBtn.onclick = () => {
