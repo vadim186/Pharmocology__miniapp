@@ -297,18 +297,23 @@ function startGame(category = null) {
     ? allCases.filter(c => c.category === category)
     : [...allCases];
   
-  if (currentCases.length === 0) return alert('Нет случаев в этой категории');
+  if (currentCases.length === 0) {
+    alert('Нет случаев в этой категории');
+    return;
+  }
 
   currentCases = shuffle(currentCases);
   currentIndex = 0;
   score = 0;
 
-  Object.values(screens).forEach(s => s.classList.add('hidden'));
-  screens.game.classList.remove('hidden');
+  safeShowScreen('game');
 
   const diff = DIFFICULTY[difficulty];
-  els.difficultyBadge.textContent = diff.label;
-  els.difficultyBadge.className = 'badge ' + difficulty;
+  const badge = document.getElementById('difficultyBadge');
+  if (badge) {
+    badge.textContent = diff.label;
+    badge.className = 'badge ' + difficulty;
+  }
 
   renderCase();
 }
@@ -602,13 +607,33 @@ els.importFile.onchange = (e) => {
   reader.readAsText(file);
 };
 
-// Глобальные безопасные функции для кнопок
+function safeShowScreen(id) {
+  // Скрываем все экраны
+  document.querySelectorAll('.screen').forEach(el => {
+    if (el) el.classList.add('hidden');
+  });
+  // Показываем нужный
+  const target = document.getElementById(id);
+  if (target) {
+    target.classList.remove('hidden');
+    return true;
+  } else {
+    console.error('Экран не найден:', id);
+    alert('Экран "' + id + '" не найден');
+    return false;
+  }
+}
+
 window.startGameSafe = function() {
   try {
     if (typeof sounds !== 'undefined' && sounds.click) sounds.click();
-    startGame(null);
+    if (typeof startGame === 'function') {
+      startGame(null);
+    } else {
+      alert('Функция startGame не найдена');
+    }
   } catch (e) {
-    alert('Не удалось начать игру: ' + e.message);
+    alert('Ошибка запуска игры: ' + e.message);
     console.error(e);
   }
 };
@@ -616,32 +641,97 @@ window.startGameSafe = function() {
 window.showLeaderboardSafe = function() {
   try {
     if (typeof sounds !== 'undefined' && sounds.click) sounds.click();
-    showLeaderboard();
+    if (typeof showLeaderboard === 'function') {
+      showLeaderboard();
+    } else {
+      // Прямое открытие
+      safeShowScreen('leaderboard');
+    }
   } catch (e) {
-    alert('Не удалось открыть рейтинг: ' + e.message);
+    alert('Ошибка открытия рейтинга: ' + e.message);
     console.error(e);
   }
 };
 
-// Привязка после загрузки
-function attachMenuHandlers() {
-  const startAllBtn = document.getElementById('startAll');
-  const openLeaderboardBtn = document.getElementById('openLeaderboard');
-  const backFromLeaderboardBtn = document.getElementById('backFromLeaderboard');
-  const toMenuBtn = document.getElementById('toMenu');
-  const nextBtn = document.getElementById('nextBtn');
-
-  if (startAllBtn) startAllBtn.onclick = window.startGameSafe;
-  if (openLeaderboardBtn) openLeaderboardBtn.onclick = window.showLeaderboardSafe;
-  if (backFromLeaderboardBtn) backFromLeaderboardBtn.onclick = showMenu;
-  if (toMenuBtn) toMenuBtn.onclick = showMenu;
-  if (nextBtn) {
-    nextBtn.onclick = () => {
-      if (typeof sounds !== 'undefined' && sounds.click) sounds.click();
-      currentIndex++;
-      renderCase();
-    };
+// === Надёжная привязка событий клика ===
+function bindClick(id, handler) {
+  const el = document.getElementById(id);
+  if (!el) {
+    console.warn('Элемент не найден:', id);
+    return;
   }
+  // Удаляем старые обработчики
+  el.onclick = null;
+  const newEl = el.cloneNode(true);
+  el.parentNode.replaceChild(newEl, el);
+  newEl.addEventListener('click', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    try {
+      handler(e);
+    } catch (err) {
+      console.error('Ошибка в обработчике', id, err);
+      alert('Ошибка: ' + err.message);
+    }
+  });
+}
+
+function setupAllClicks() {
+  // Кнопка продолжить (имя)
+  bindClick('startWithName', () => {
+    const input = document.getElementById('playerNameInput');
+    const name = input ? input.value.trim() : '';
+    if (!name) {
+      alert('Введите имя');
+      return;
+    }
+    const p = loadProgress();
+    p.playerName = name;
+    saveProgress(p);
+    showMenu();
+  });
+
+  // Играть все
+  bindClick('startAll', () => {
+    if (typeof sounds !== 'undefined' && sounds.click) sounds.click();
+    startGame(null);
+  });
+
+  // Рейтинг
+  bindClick('openLeaderboard', () => {
+    if (typeof sounds !== 'undefined' && sounds.click) sounds.click();
+    showLeaderboard();
+  });
+
+  // Назад из рейтинга
+  bindClick('backFromLeaderboard', () => showMenu());
+
+  // В меню из результатов
+  bindClick('toMenu', () => showMenu());
+
+  // Далее после ответа
+  bindClick('nextBtn', () => {
+    if (typeof sounds !== 'undefined' && sounds.click) sounds.click();
+    currentIndex++;
+    renderCase();
+  });
+
+  // Кнопки сложности
+  document.querySelectorAll('.diff-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      difficulty = btn.dataset.diff;
+      if (typeof sounds !== 'undefined' && sounds.click) sounds.click();
+    });
+  });
+}
+
+// Запускаем привязку
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', setupAllClicks);
+} else {
+  setupAllClicks();
 }
 
 // Инициализация
