@@ -1,0 +1,58 @@
+// Минимальная надёжная навигация (подключается последней)
+(function() {
+  function hideAll() {
+    document.querySelectorAll('.screen').forEach(function(el) {
+      el.classList.add('hidden');
+      el.style.display = 'none';
+    });
+    var fb = document.getElementById('feedback');
+    if (fb) fb.style.display = 'none';
+  }
+
+  function show(id) {
+    hideAll();
+    var el = document.getElementById(id);
+    if (el) {
+      el.classList.remove('hidden');
+      el.style.display = 'block';
+    }
+  }
+
+  window.goToMenu = function() {
+    show('menu');
+    if (typeof updateMenuStats === 'function') updateMenuStats();
+    if (typeof renderCategories === 'function') renderCategories();
+  };
+
+  window.goNext = function() {
+    var fb = document.getElementById('feedback');
+    if (fb) fb.style.display = 'none';
+    if (typeof currentIndex !== 'undefined') currentIndex++;
+    if (typeof currentCases !== 'undefined' && currentIndex >= currentCases.length) {
+      if (typeof finishGame === 'function') finishGame();
+      else show('results');
+    } else {
+      if (typeof renderCase === 'function') renderCase();
+    }
+  };
+
+  window.showLeaderboard = function() {
+    show('leaderboard');
+    if (typeof renderLeaderboard === 'function') renderLeaderboard();
+  };
+
+  // Привязываем кнопки ещё раз на всякий случай
+  document.addEventListener('DOMContentLoaded', function() {
+    var back = document.getElementById('backFromLeaderboard');
+    if (back) back.onclick = window.goToMenu;
+
+    var next = document.getElementById('nextBtn');
+    if (next) next.onclick = window.goNext;
+
+    var toMenu = document.getElementById('toMenu');
+    if (toMenu) toMenu.onclick = window.goToMenu;
+
+    var openLb = document.getElementById('openLeaderboard');
+    if (openLb) openLb.onclick = window.showLeaderboard;
+  });
+})();
