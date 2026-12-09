@@ -602,24 +602,52 @@ els.importFile.onchange = (e) => {
   reader.readAsText(file);
 };
 
-// Навигация
-const startAllBtn = document.getElementById('startAll');
-const openLeaderboardBtn = document.getElementById('openLeaderboard');
-const backFromLeaderboardBtn = document.getElementById('backFromLeaderboard');
-const toMenuBtn = document.getElementById('toMenu');
+// Навигация — привязываем после полной загрузки
+function attachMenuHandlers() {
+  const startAllBtn = document.getElementById('startAll');
+  const openLeaderboardBtn = document.getElementById('openLeaderboard');
+  const backFromLeaderboardBtn = document.getElementById('backFromLeaderboard');
+  const toMenuBtn = document.getElementById('toMenu');
+  const nextBtn = document.getElementById('nextBtn');
 
-if (startAllBtn) startAllBtn.onclick = () => { if (typeof sounds !== 'undefined') sounds.click(); startGame(null); };
-if (openLeaderboardBtn) openLeaderboardBtn.onclick = () => { if (typeof sounds !== 'undefined') sounds.click(); showLeaderboard(); };
-if (backFromLeaderboardBtn) backFromLeaderboardBtn.onclick = showMenu;
-if (toMenuBtn) toMenuBtn.onclick = showMenu;
-els.nextBtn.onclick = () => {
-  sounds.click();
-  currentIndex++;
-  renderCase();
-};
+  if (startAllBtn) {
+    startAllBtn.onclick = () => {
+      try {
+        if (typeof sounds !== 'undefined' && sounds.click) sounds.click();
+        startGame(null);
+      } catch (e) {
+        alert('Ошибка запуска: ' + e.message);
+        console.error(e);
+      }
+    };
+  }
+
+  if (openLeaderboardBtn) {
+    openLeaderboardBtn.onclick = () => {
+      try {
+        if (typeof sounds !== 'undefined' && sounds.click) sounds.click();
+        showLeaderboard();
+      } catch (e) {
+        alert('Ошибка рейтинга: ' + e.message);
+        console.error(e);
+      }
+    };
+  }
+
+  if (backFromLeaderboardBtn) backFromLeaderboardBtn.onclick = showMenu;
+  if (toMenuBtn) toMenuBtn.onclick = showMenu;
+  if (nextBtn) nextBtn.onclick = () => {
+    if (typeof sounds !== 'undefined' && sounds.click) sounds.click();
+    currentIndex++;
+    renderCase();
+  };
+}
 
 // Инициализация
 loadAllCases();
+attachMenuHandlers();
+
+document.addEventListener('DOMContentLoaded', attachMenuHandlers);
 
 // Дополнительная привязка кнопки (полностью автономная и безопасная)
 document.addEventListener('DOMContentLoaded', () => {
