@@ -732,10 +732,33 @@ function setupAllClicks() {
   }
 }
 
-// Делаем функции глобальными
-window.startGame = startGame;
-window.showLeaderboard = showLeaderboard;
-window.showMenu = showMenu;
+// Глобальные функции навигации (вызываются напрямую из HTML)
+window.goToMenu = function() {
+  document.querySelectorAll('.screen').forEach(el => {
+    el.classList.add('hidden');
+    el.style.display = 'none';
+  });
+  const menu = document.getElementById('menu');
+  if (menu) {
+    menu.classList.remove('hidden');
+    menu.style.display = 'block';
+  }
+  const feedback = document.getElementById('feedback');
+  if (feedback) feedback.style.display = 'none';
+  if (typeof updateMenuStats === 'function') updateMenuStats();
+  if (typeof renderCategories === 'function') renderCategories();
+};
+
+window.goNext = function() {
+  const feedback = document.getElementById('feedback');
+  if (feedback) feedback.style.display = 'none';
+  currentIndex++;
+  if (typeof currentCases !== 'undefined' && currentIndex >= currentCases.length) {
+    if (typeof finishGame === 'function') finishGame();
+  } else {
+    if (typeof renderCase === 'function') renderCase();
+  }
+};
 
 // Инициализация
 loadAllCases();
