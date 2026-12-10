@@ -87,7 +87,17 @@
       <div id="leaderboardList" class="leaderboard-list"></div>
     </div>
 
-    <!-- Обратная связь -->
+    <!-- Подтверждение завершения -->
+    <div class="feedback" id="confirmFinish" style="display:none;">
+      <div class="feedback-content">
+        <h3>Завершить тест?</h3>
+        <p>Текущие результаты будут сохранены.</p>
+        <div style="display:flex;gap:10px;margin-top:16px;">
+          <button class="btn secondary" id="cancelFinish" type="button" style="flex:1;">Отмена</button>
+          <button class="btn primary" id="confirmFinishBtn" type="button" style="flex:1;">Завершить</button>
+        </div>
+      </div>
+    </div>
     <div class="feedback" id="feedback" style="display:none;">
       <div class="feedback-content">
         <h3 id="feedbackTitle"></h3>

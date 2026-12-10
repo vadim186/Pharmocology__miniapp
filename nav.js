@@ -76,11 +76,24 @@
     }
 
     var finishEarly = document.getElementById('finishEarly');
-    if (finishEarly) {
+    var confirmModal = document.getElementById('confirmFinish');
+    var cancelFinish = document.getElementById('cancelFinish');
+    var confirmFinishBtn = document.getElementById('confirmFinishBtn');
+
+    if (finishEarly && confirmModal) {
       finishEarly.onclick = function() {
-        if (confirm('Завершить тест и посмотреть результаты?')) {
-          if (typeof finishGame === 'function') finishGame();
-        }
+        confirmModal.style.display = 'flex';
+      };
+    }
+    if (cancelFinish && confirmModal) {
+      cancelFinish.onclick = function() {
+        confirmModal.style.display = 'none';
+      };
+    }
+    if (confirmFinishBtn) {
+      confirmFinishBtn.onclick = function() {
+        if (confirmModal) confirmModal.style.display = 'none';
+        if (typeof finishGame === 'function') finishGame();
       };
     }
   });
