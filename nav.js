@@ -74,5 +74,14 @@
         if (typeof startGame === 'function') startGame(null);
       };
     }
+
+    var finishEarly = document.getElementById('finishEarly');
+    if (finishEarly) {
+      finishEarly.onclick = function() {
+        if (confirm('Завершить тест и посмотреть результаты?')) {
+          if (typeof finishGame === 'function') finishGame();
+        }
+      };
+    }
   });
 })();
