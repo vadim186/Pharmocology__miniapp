@@ -319,15 +319,27 @@ function startGame(category = null) {
     : [...allCases];
   
   if (currentCases.length === 0) {
-    alert('Нет случаев для игры. Попробуйте обновить страницу.');
+    alert('Нет случаев для игры.');
     return;
   }
 
   currentCases = shuffle(currentCases);
   currentIndex = 0;
   score = 0;
+  answered = false;
 
-  safeShowScreen('game');
+  // Принудительно показываем игровой экран
+  document.querySelectorAll('.screen').forEach(el => {
+    el.classList.add('hidden');
+    el.style.display = 'none';
+  });
+  const gameScreen = document.getElementById('game');
+  if (gameScreen) {
+    gameScreen.classList.remove('hidden');
+    gameScreen.style.display = 'block';
+  }
+  const feedback = document.getElementById('feedback');
+  if (feedback) feedback.style.display = 'none';
 
   const diff = DIFFICULTY[difficulty];
   const badge = document.getElementById('difficultyBadge');

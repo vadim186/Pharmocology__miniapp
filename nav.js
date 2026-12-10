@@ -19,7 +19,12 @@
   }
 
   window.goToMenu = function() {
-    show('menu');
+    hideAll();
+    var menu = document.getElementById('menu');
+    if (menu) {
+      menu.classList.remove('hidden');
+      menu.style.display = 'block';
+    }
     if (typeof updateMenuStats === 'function') updateMenuStats();
     if (typeof renderCategories === 'function') renderCategories();
   };
@@ -62,5 +67,12 @@
 
     var openLb = document.getElementById('openLeaderboard');
     if (openLb) openLb.onclick = window.showLeaderboard;
+
+    var startAll = document.getElementById('startAll');
+    if (startAll) {
+      startAll.onclick = function() {
+        if (typeof startGame === 'function') startGame(null);
+      };
+    }
   });
 })();
