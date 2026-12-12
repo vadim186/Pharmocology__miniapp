@@ -763,8 +763,54 @@ window.goNext = function() {
   }
 };
 
-// Инициализация
-loadAllCases();
+// Тема с анимацией от кнопки
+function initTheme() {
+  const darkToggle = document.getElementById('darkTheme');
+  const darkWelcome = document.getElementById('darkThemeWelcome');
+  const overlay = document.getElementById('themeOverlay');
+
+  function applyTheme(isDark) {
+    if (isDark) {
+      document.documentElement.setAttribute('data-theme', 'dark');
+      localStorage.setItem('theme', 'dark');
+    } else {
+      document.documentElement.removeAttribute('data-theme');
+      localStorage.setItem('theme', 'light');
+    }
+    if (darkToggle) darkToggle.checked = isDark;
+    if (darkWelcome) darkWelcome.checked = isDark;
+  }
+
+  const savedTheme = localStorage.getItem('theme');
+  if (savedTheme === 'dark') applyTheme(true);
+
+  function handleToggle(checkbox) {
+    const isDark = checkbox.checked;
+    const rect = checkbox.getBoundingClientRect();
+    const x = rect.left + rect.width / 2;
+    const y = rect.top + rect.height / 2;
+
+    if (overlay) {
+      overlay.style.left = x + 'px';
+      overlay.style.top = y + 'px';
+      overlay.style.background = isDark ? '#121a17' : '#f7f3ee';
+      overlay.classList.remove('expanding');
+      void overlay.offsetWidth;
+      overlay.classList.add('expanding');
+    }
+
+    setTimeout(() => applyTheme(isDark), 180);
+  }
+
+  if (darkToggle) darkToggle.addEventListener('change', () => handleToggle(darkToggle));
+  if (darkWelcome) darkWelcome.addEventListener('change', () => handleToggle(darkWelcome));
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initTheme);
+} else {
+  initTheme();
+}
 setupAllClicks();
 const p = loadProgress();
 if (p.playerName) showMenu();

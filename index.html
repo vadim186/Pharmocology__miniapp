@@ -19,6 +19,9 @@
         <p>Введите ваше имя, чтобы начать:</p>
         <input type="text" id="playerNameInput" placeholder="Ваше имя" maxlength="20" required>
         <button class="btn primary" id="startWithName">Продолжить</button>
+        <div class="sound-toggle" style="margin-top:14px;">
+          <label><input type="checkbox" id="darkThemeWelcome"> Тёмная тема</label>
+        </div>
       </div>
       <div class="disclaimer">Учебное приложение. Не является медицинской рекомендацией.</div>
     </div>
@@ -48,6 +51,7 @@
       <button class="btn secondary" id="openLeaderboard" onclick="if(window.showLeaderboard)window.showLeaderboard();else alert('showLeaderboard not ready')">Рейтинг</button>
       <div class="sound-toggle">
         <label><input type="checkbox" id="soundEnabled" checked> Звуки</label>
+        <label style="margin-left:16px;"><input type="checkbox" id="darkTheme"> Тёмная тема</label>
       </div>
       <div class="disclaimer">Учебное приложение. Не является медицинской рекомендацией.</div>
     </div>
@@ -115,6 +119,7 @@
     </div>
   </div>
 
+  <div class="theme-overlay" id="themeOverlay"></div>
   <script src="cases.js"></script>
   <script src="supabase-config.js"></script>
   <script src="script.js"></script>
